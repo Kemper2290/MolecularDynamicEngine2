@@ -17,6 +17,7 @@ public:
     // Methods
     void ReadPDB(const std::string& filename); //public function declaration
     void MeasureBondDist(std::vector<std::vector<float>> pdbinput);
+
     //float CalcDist3d(float x1,float y1, float z1, float x2, float y2, float z2);
     std::vector<std::vector<float>> Pdb2Gmx(std::vector<std::vector<float>> pdbinput);
     std::vector<std::vector<float>> GmxMeasureDist(std::vector<std::vector<float>> pdb2gmxmatrix_input);

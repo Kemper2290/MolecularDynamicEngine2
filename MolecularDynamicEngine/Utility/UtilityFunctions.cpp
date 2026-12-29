@@ -345,7 +345,29 @@ std::vector<float> MIC_2DTrajectory(std::vector<float>& position_inp, float box_
 }
 
 
+// function to output the trajectory to a .csv or .txt file so that i don't have to print to consol
+//      should reduce clutter on screen
 
+void trajectory_output(std::vector<std::vector<float>> trajectory_input,std::string filename)
+{
+
+    std::ofstream output(filename);
+
+    for (int i = 0; i < trajectory_input.size(); i = i +1)
+    {
+        for (int j= 0; j < trajectory_input[i].size(); j = j+1)
+        {
+            output << trajectory_input[i][j];
+
+            if (j < trajectory_input[i].size() - 1)
+            {
+                output << ",";
+            }
+        }
+        output << "\n";
+    }
+    output.close();
+}
 
 
 

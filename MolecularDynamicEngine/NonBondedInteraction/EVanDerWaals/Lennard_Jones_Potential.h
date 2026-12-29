@@ -13,9 +13,13 @@ class LJPotential
 public:
     LJPotential();
 
+    // =============================================
     // Methods
+    // ========================================================
+
     void ReadLJParameters(const std::string& filename);
-    float CalcLJPotential(
+
+    float CalcLJPotential( // doesnt work i believe
         std::vector<std::vector<float>> pdb2gmx_coord_input,
         std::vector<std::vector<float>>dist_matrix_input,
         std::vector<std::string> pdb2gmx_atomlist_input
@@ -24,7 +28,7 @@ public:
         std::vector<std::vector<float>> pdb2gmx_coord_input,
         std::vector<std::string> pdb2gmx_atomlist_input);
 
-    float PBCCalcLJPotential(
+    float PBCCalcLJPotential( // use this one
                         std::vector<std::vector<float>> position_inp,
                         float sigma,
                         float epsilon,
@@ -37,7 +41,7 @@ public:
         bool pbc,
         float box_length_input);
 
-    std::vector<float> PBCForceLJPotential(
+    std::vector<float> PBCForceLJPotential( // use this one
                         std::vector<std::vector<float>> position_inp,
                         float sigma,
                         float epsilon,

@@ -84,8 +84,9 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\Users\Kempe\AppData\Local\Programs\Python\Python39\include;C:\Users\Kempe\AppData\Local\Programs\Python\Python39\Lib\site-packages\numpy\_core\include;</IncludePath>
-    <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);C:\Users\Kempe\AppData\Local\Programs\Python\Python39\libs;</LibraryPath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\Users\Kempe\AppData\Local\Python\pythoncore-3.14-64\Include;C:\Users\Kempe\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\numpy\_core\include;.</IncludePath>
+    <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);C:\Users\Kempe\AppData\Local\Python\pythoncore-3.14-64\libs;</LibraryPath>
+    <ExecutablePath>$(VC_ExecutablePath_x64);$(CommonExecutablePath);</ExecutablePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -1801,7 +1802,7 @@
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\ffbonded.itp" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\ffmissingdihedrals.itp" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\ffnonbonded.itp" />
-    <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\forcefield.doc" />
+    <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\forcefield.txt" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\forcefield.itp" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\ions.itp" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\lipid.c.tdb" />
@@ -1838,6 +1839,8 @@
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\tip4pew.itp" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\tip5p.itp" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\watermodels.dat" />
+    <Content Include="ExtraFiles\Universal_Force_Field\UFF.prm" />
+    <Content Include="ExtraFiles\VanDerWaals_radius\VDW_radius.txt" />
     <Content Include="HermitianDistMatrix.xlsx" />
     <Content Include="ImportantInfo.txt" />
     <Content Include="Interaction_energy_argon.xlsx" />
@@ -1850,9 +1853,11 @@
     <Content Include="PDB_Input\acetone_pymol.txt" />
     <Content Include="PDB_Input\acetone_retainid_pymol.txt" />
     <Content Include="ToDoList.txt" />
+    <Content Include="trajectory_output.txt" />
     <Content Include="tri_argon.pdb" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="bckup-matplotlibcpp.h" />
     <ClInclude Include="BondedInteraction\EBond\BondStretchQuadratic.h" />
     <ClInclude Include="matplotlibcpp.h" />
     <ClInclude Include="Movement\VelocityPositionAlgo.h" />

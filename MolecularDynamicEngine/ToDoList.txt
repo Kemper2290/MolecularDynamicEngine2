@@ -71,3 +71,7 @@ all argon atoms since i now have distance matrix
 // 5/18/2026
     - created reflective boundary condition branch
     -adding RBC conditions to position function and not force
+
+// 12/21/2026
+    - come back to work on the project and add a method for connecting atoms based off distance
+    - updating to make more readable and intuitive with notes

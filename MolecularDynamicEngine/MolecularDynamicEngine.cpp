@@ -18,8 +18,23 @@ float simtime = 100; // units in ps
 float argon_mass = 39.948; //g/mol
 float box_size = 6;
 
+#include <cstdlib>
+#include <iostream>
+
 int main()
 {
+
+    char* path = nullptr;
+    size_t size = 0;
+
+    _dupenv_s(&path, &size, "PATH");
+
+    if (path != nullptr)
+    {
+        std::cout << path << std::endl;
+        free(path);
+    }
+
     // Use the function and class declared in myheader.h and defined in myheader.cpp
 
     std::cout << "Hello World" << std::endl;
@@ -48,6 +63,7 @@ int main()
     LJPotential lj_object;
     lj_object.ReadLJParameters("NonbondedInteraction/EVanDerWaals/LJParameters.txt");
 
+
     // Coulomb section
     CoulombPotential coulomb_object;
 
@@ -57,7 +73,7 @@ int main()
     std::vector<std::vector<float>> trajectory = pdb2gmx_coord;
     std::vector<std::vector<float>> forces_trajectory;
 
-    ///////////////////////////////////////////
+    ///////////////////////////////////////////////////
     /* ONLY USE FOR PBC
     for (int i = 0; i < trajectory[0].size(); ++i)
     {
@@ -72,9 +88,11 @@ int main()
     float sigma_ar = lj_object.lj_sigma[0];
     float epsilon_ar = lj_object.lj_epsilon[0];
 
-    float lj_energy = lj_object.PBCCalcLJPotential(trajectory, sigma_ar, epsilon_ar, false, box_size);
+
+    // Lj and Coulomb energy number
+    float lj_energy = lj_object.PBCCalcLJPotential(trajectory, sigma_ar, epsilon_ar, false, box_size); // using PBCCalcLJPotential because my force and energy need to have option for pbc conditions
     std::cout << "LJ comparison energy : " << lj_energy << std::endl;
-    float coulomb_energy = coulomb_object.CalcCoulombPotential(trajectory,-1,false,box_size);
+    float coulomb_energy = coulomb_object.CalcCoulombPotential(trajectory,0,false,box_size);
     std::cout << "Coulomb comparison energy: " << coulomb_energy << '\n';
 
 
@@ -82,7 +100,7 @@ int main()
                                                              false, box_size);
     std::cout << "lj_forces " << '\n';
     Print1DVec(lj_forces);
-    std::vector<float> coulomb_forces = coulomb_object.CalcCoulombForce(trajectory,-1,false,box_size);
+    std::vector<float> coulomb_forces = coulomb_object.CalcCoulombForce(trajectory,0,false,box_size);
     std::cout << "coulomb_forces " << '\n';
     Print1DVec(coulomb_forces);
 
@@ -94,17 +112,18 @@ int main()
     }
 
     std::cout << '\n';
+    std::cout << "total_forces_vectors: " << '\n';
     Print1DVec(total_force_vectors);
-    return 0;
 
 
-    /*
-    forces_trajectory.push_back(force); // pushes std::vector<float> forces to a forces trajectory to plot
-    std::vector<float> acceleration = Movement::CalcAcceleration(argon_mass, force);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    // Entering Main Loop for Simulation
-    //////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    forces_trajectory.push_back(total_force_vectors); // pushes std::vector<float> forces to a forces trajectory to plot
+    std::vector<float> acceleration = Movement::CalcAcceleration(argon_mass, total_force_vectors);
+
+    //=======================================================================================
+    //                      Entering Main Loop for Simulation
+    //=================================================================================================
 
     for (int i = 0; i < simtime; ++i)
     {
@@ -141,6 +160,7 @@ int main()
 
     std::cout << "Final Position Result From Trajectory Matrix: " << std::endl;
     Print2DVec(trajectory);
+    trajectory_output(trajectory,"trajectory_output.txt");
 
     std::vector<float> trajectory_time;
     std::vector<float> atom_dist;
@@ -168,7 +188,12 @@ int main()
     //Print2DVec(forces_trajectory);
 
 
+    // ===========================
     // --- PLOTTING SECTION ---
+    // ===========================
+
+
+
     std::vector<float> PE_output = lj_object.lj_potential_energy;
     std::cout << "PE_output.size(): " << PE_output.size() << std::endl;
     int PE_size = PE_output.size();
@@ -204,23 +229,29 @@ int main()
     std::iota(TE_index.begin(), TE_index.end(), 0);
 
 
+    /*
     plt::plot(PE_index, PE_output);
     plt::title("Potential Energy");
     plt::xlim(0, PE_size + 50);
     //plt::ylim(minPE-(minPE*.1f),(maxPE+(maxPE*.1f)));
     plt::pause(11);
+    */
 
+    /*
     plt::plot(KE_index, KE_output);
     plt::title("Kinetic Energy");
     plt::xlim(0, (KE_size + 50));
     //plt::ylim(0.0f,maxKE);
     plt::pause(11);
+    */
 
     plt::plot(TE_index, TE_output);
     plt::title("Total Energy (kJ/mol)");
     plt::xlim(0, TE_size + 50);
     plt::pause(11);
 
+    std::cout << "End of Sim " << '\n';
+    return 0;
 
     /*
     plt::plot(trajectory_time,atom_dist);

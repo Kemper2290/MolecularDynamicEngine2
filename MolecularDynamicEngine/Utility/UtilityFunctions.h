@@ -36,4 +36,9 @@ std::vector<std::vector<float>> CreateAtomCluster(float space, float gridsize = 
 
 std::vector<float> MIC_2DTrajectory(std::vector<float>& position_inp, float box_size_inp);
 
+void trajectory_output(std::vector<std::vector<float>> trajectory_input,std::string filename);
+
+
+
+
 #endif
