@@ -1840,7 +1840,6 @@
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\tip5p.itp" />
     <Content Include="ExtraFiles\charmm36-feb2026_cgenff-5.0.ff\watermodels.dat" />
     <Content Include="ExtraFiles\Universal_Force_Field\UFF.prm" />
-    <Content Include="ExtraFiles\VanDerWaals_radius\VDW_radius.txt" />
     <Content Include="HermitianDistMatrix.xlsx" />
     <Content Include="ImportantInfo.txt" />
     <Content Include="Interaction_energy_argon.xlsx" />
@@ -1849,6 +1848,7 @@
     <Content Include="multi_argon.pdb" />
     <Content Include="NonBondedInteraction\EElectrostatic\CoulombParameters" />
     <Content Include="NonBondedInteraction\EVanDerWaals\LJParameters.txt" />
+    <Content Include="NonBondedInteraction\EVanDerWaals\VanDerWaals_radius\VDW_radius.txt" />
     <Content Include="PDB_Input\1MH1.txt" />
     <Content Include="PDB_Input\acetone_pymol.txt" />
     <Content Include="PDB_Input\acetone_retainid_pymol.txt" />

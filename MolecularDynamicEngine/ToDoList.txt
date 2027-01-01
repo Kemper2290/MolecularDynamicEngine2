@@ -75,3 +75,13 @@ all argon atoms since i now have distance matrix
 // 12/21/2026
     - come back to work on the project and add a method for connecting atoms based off distance
     - updating to make more readable and intuitive with notes
+
+// 12/28/2026
+    - add parameter files for non-bonded potentials from UFF and VDW radius table from nist
+    - fixed splitting branches.
+    - going to add function to determine what atoms are connected similar to pymol in pdbreader directory
+
+// 12/31/2026
+    - add a unique bond connection with distance method called pdb2gmx_bonds
+    - updated several functions and code to be more accesible and readible
+    - add method to read VDW_radius.txt for determine if a bond between two atoms found in pdb2gmx_bonds is real using 1 and 0 system

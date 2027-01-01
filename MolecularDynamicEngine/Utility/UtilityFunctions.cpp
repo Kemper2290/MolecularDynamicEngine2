@@ -1,13 +1,14 @@
 ﻿#include <string>
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include <vector>
 #include <variant>
 #include <random>
 #include <cmath>
 #include "../matplotlibcpp.h"
-
 #include "UtilityFunctions.h"
+#include "../PDB_Input/pdbreader.h"
 
 template <typename T>
 void Print1DVec(T vec)
@@ -38,7 +39,57 @@ void Print2DVec(T vec)
     std::cout << std::endl;
 }
 
+
+// Overloaded function for vectors of pairs
+template <typename T>
+void Print2DVec(std::vector<std::pair< T,std::string>> vec)
+{
+    for (auto& element : vec)
+    {
+        std::cout << element.first << " "
+                  << element.second << '\n';
+    }
+}
+
+template <typename T>
+void Print2DVec(std::vector<std::pair<std::string, T>> vec)
+{
+    for (auto& element : vec)
+    {
+        std::cout << element.first << " "
+                  << element.second << '\n';
+    }
+}
+
+// Explicit instantiations
 template void Print2DVec<std::vector<std::vector<float>>>(std::vector<std::vector<float>>);
+template void Print2DVec<int>(std::vector<std::pair< int,std::string>>);
+template void Print2DVec<int>(std::vector<std::pair<std::string,int>>);
+
+
+void Print2DVec(std::vector<AtomInfo> vec)
+{
+    for (auto& row: vec)
+    {
+        std::cout << row.atom_index1 << " "
+                  << row.atom_index2 << " "
+                  << row.atom1 << " "
+                  << row.atom2 << " "
+                  << row.pair_distance << '\n';
+    }
+
+}
+
+void Print2DVec(std::vector<VDWInfo> vec)
+{
+    for (auto& row:vec)
+    {
+        std::cout << row.atomic_number << " "
+                  << row.atomic_symbol << " "
+                  << row.atom_name << " "
+                  << row.vdw_radius << '\n';
+    }
+}
 
 /////////////////////////////////////////////////
 float CalcDist3d(float x1, float y1, float z1, float x2, float y2, float z2)
@@ -76,7 +127,9 @@ std::vector<float> Gen_Velocity(std::vector<std::vector<float>> pdb2gmx_coord_in
                                                 float mass_input,
                                                 float temp_k)
 {
+    std::cout << "====================================" << '\n';
     std::cout << " Beginning of Gen_velocity" << std::endl;
+    std::cout << "====================================" << '\n';
 
     std::vector<float> last_row = pdb2gmx_coord_input.back();
 
@@ -168,7 +221,9 @@ std::vector<float> Gen_Velocity(std::vector<std::vector<float>> pdb2gmx_coord_in
     }
 
     Print1DVec(gen_velocity_vecxyz);
-    std::cout << "End of gen_Velocity" << std::endl;
+    std::cout << "====================================" << '\n';
+    std::cout << " End of gen_Velocity" << std::endl;
+    std::cout << "====================================" << '\n';
     return gen_velocity_vecxyz;
 }
 
@@ -370,7 +425,60 @@ void trajectory_output(std::vector<std::vector<float>> trajectory_input,std::str
 }
 
 
+//////////////////////////////////////////////////////////////////////////////////////////////////////
 
+std::vector<VDWInfo> ReadVDWFile(std::string filename)
+{
+    std::cout << "============================" << '\n';
+    std::cout << " Beginning of ReadVDWFile: " << '\n';
+    std::cout << "============================" << '\n';
+
+    std::vector<VDWInfo> vdw_matrix;
+
+    std::ifstream file(filename);
+    std::string line;
+
+    std::cout << " Attempting to open filename: " << filename << '\n';
+    std::cout << "hi";
+    if (!file.is_open())
+    {
+        throw std::runtime_error("Could not open VDW_radius.txt in ReadVDWFile method");
+    }
+
+    std::cout << "bye";
+    std::getline(file,line); // reads the first line in file and stores it in variable line. discards header when we get to while loop
+
+    std::cout << "crap" << '\n';
+
+    while (std::getline(file,line))
+    {
+        std::cout << "line output: " << line << '\n';
+        std::stringstream ss(line); // turns the line string into individual characters that i can "iterate' through
+
+        std::string atomic_number;
+        std::string symbol;
+        std::string name;
+        std::string radius;
+
+        std::getline(ss,atomic_number,','); // getline remebers its cursors place and only goes to the , before continuing to next
+        std::getline(ss,symbol,',');
+        std::getline(ss,name,',');
+        std::getline(ss,radius,',');
+
+        VDWInfo atom;
+
+        atom.atomic_number = std::stoi(atomic_number);
+        atom.atomic_symbol = symbol;
+        atom.atom_name = name;
+        atom.vdw_radius =std::stof(radius);
+
+        vdw_matrix.push_back(atom);
+    }
+
+    std::cout << "vdw_matrix: " << '\n';
+    Print2DVec(vdw_matrix);
+    return vdw_matrix;
+}
 
 
 

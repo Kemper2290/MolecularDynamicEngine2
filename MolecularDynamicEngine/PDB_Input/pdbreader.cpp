@@ -3,6 +3,8 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <utility>
+#include <cstddef>
 #include <iomanip> // Required for fixed-width parsing (optional, can also use substr)
 #include "../Utility/UtilityFunctions.h"
 
@@ -17,12 +19,19 @@ MyPdbInfo::MyPdbInfo()
 
 // readPDB reads the pdb and creates a coordinate matrix
 void MyPdbInfo::ReadPDB(const std::string& filename) {
+
+    std::cout << "===============================" << '\n';
+    std::cout << " Beginning of ReadPDB Function: " << '\n';
+    std::cout << "===============================" << '\n';
+
     std::ifstream file(filename); //open the file "filename" for reading. file is the variable name
     if (!file.is_open()) {
         std::cerr << "Error opening file: " << filename << std::endl;
         return;
     }
     std::string line; // variable to store each line from the file 'file'
+
+    int index_i = 1;
     while (std::getline(file, line)) { // reads each line from the file and stores it to print
         if (line.substr(0, 4) == "ATOM") { //HETATM
             // This is an ATOM record, parse relevant information
@@ -31,7 +40,7 @@ void MyPdbInfo::ReadPDB(const std::string& filename) {
             pdbatomindex.push_back(atom_index); // adds a new value to pdbatomindex while looping
 
             std::string atom_name = line.substr(12, 4); // Atom name, e.g., " CA "
-            pdbatomname.push_back(atom_name); // adds a new value to pdbatomname while looping
+            pdbatomname.push_back({index_i,atom_name}); // adds a new value to pdbatomname while looping
 
             std::string res_name = line.substr(17, 3);  // Residue name, e.g., "ALA"
             pdbresname.push_back(res_name); // adds a new value to pdbresname while looping
@@ -57,26 +66,17 @@ void MyPdbInfo::ReadPDB(const std::string& filename) {
                       << ", Residue: " << res_name
                       << ", Seq: " << res_seq
                       << ", Coords: (" << x << ", " << y << ", " << z << ")" << std::endl;
+        index_i = index_i + 1;
         }
         // You can add more conditions for other record types (HEADER, REMARK, HETATM, etc.)
     }
     std::cout << std::endl;
     std::cout << "The name of the atoms are listed below in order by index: "<<std::endl;
-    for (const auto& element:pdbatomname)
-    {
-        std::cout << element << " ";
-    }
-    std::cout << std::endl;
+    Print2DVec(pdbatomname);
+
     std::cout << "This is the pdbmatrix (x,y,z) in nm: "<< std::endl;
-    for (const auto& row: pdbmatrix)
-    {
-        for (const auto& element: row)
-        {
-            std::cout << element << " ";
-        }
-        std::cout << std::endl;
-    }
-    std::cout << std::endl;
+    Print2DVec(pdbmatrix);
+
     std::cout << "This is pdbmatrix rows: "<< pdbmatrix.size() << std::endl;
     std::cout << "This is pdbmatrix columns: " << pdbmatrix[1].size() << std::endl;
 
@@ -108,6 +108,11 @@ void MyPdbInfo::ReadPDB(const std::string& filename) {
     std::cout << std::endl;
     file.close();
     //readPDB("your_protein.pdb"); // Replace with your file path
+
+    std::cout << "==========================" << '\n';
+    std::cout << " End of ReadPDB Function: " << '\n';
+    std::cout << "==========================" << '\n';
+    std::cout << '\n';
 
 }
 
@@ -160,10 +165,7 @@ void MyPdbInfo::MeasureBondDist(std::vector<std::vector<float>> pdbinput)
     // THis prints out the pdbdistmatrix
     std::cout <<"printing the pdbdistmaxtrix function section: "<< std::endl;
 
-    for (const auto& element : pdbatomname)
-    {
-        std::cout << element << " ";
-    }
+    Print2DVec(pdbatomname);
     std::cout << std::endl;
     //std::cout << std::endl;
     for (const auto& row : pdbdistmatrix) // prints the 2d pdbdistmatrix
@@ -179,7 +181,9 @@ void MyPdbInfo::MeasureBondDist(std::vector<std::vector<float>> pdbinput)
 
 std::vector<std::vector<float>> MyPdbInfo::Pdb2Gmx(std::vector<std::vector<float>> pdbinput)
 {
+    std::cout << "================================" << '\n';
     std::cout << "Beginning of Pdb2Gmx function: " << std::endl;
+    std::cout << "=================================" << '\n';
     std::cout << "Converts the pdbinput from {{x1,y1,z1,},{x2,y2,z2}} to {{x1,y1,z1,x2,y2,z2,x3....} " << std::endl;
 
     std::cout << "The pdbinput.size() is " << pdbinput.size() << std::endl;      // rows
@@ -203,6 +207,11 @@ std::vector<std::vector<float>> MyPdbInfo::Pdb2Gmx(std::vector<std::vector<float
         std::cout << std::endl;
     }
     std::cout << std::endl;
+
+    std::cout << "==========================" << '\n';
+    std::cout << " End of Pdb2Gmx function: " << '\n';
+    std::cout << "==========================" << '\n';
+    std::cout << '\n';
 
     return pdb2gmxmatrix;
 }
@@ -229,11 +238,7 @@ std::vector<std::vector<float>> MyPdbInfo::GmxMeasureDist(std::vector<std::vecto
     }
 
     std::cout << "Printing the pdb2gmx_distmatrix: " << std::endl;
-    for (const auto& element: pdbatomname) // prints the atom names first
-    {
-        std::cout << element << " ";
-    }
-    std::cout << std::endl;
+    Print2DVec(pdbatomname);
 
     for (const auto& row : pdb2gmx_distmatrix)
     {
@@ -248,5 +253,116 @@ std::vector<std::vector<float>> MyPdbInfo::GmxMeasureDist(std::vector<std::vecto
 
 
     return pdb2gmx_distmatrix;
+}
+
+std::vector<AtomInfo> MyPdbInfo::Pdb2Gmx_Bonds(std::vector<std::vector<float>> pdb2gmx_coord_input,
+                                                            std::vector<std::pair<int,std::string>> atom_index,
+                                                            bool pbc,float box_length)
+{
+    std::cout << "====================================" << '\n';
+    std::cout << " Beginning of Pdb2Gmx_Bonds method: " << std::endl;
+    std::cout << "====================================" << '\n';
+
+    if (pbc == true)
+    {
+        std::cout << "Pbc is turned on " << '\n';
+    }
+    else
+    {
+        std::cout << "PBC is turned off " << '\n';
+    }
+
+
+    std::vector<AtomInfo> bond_info_matrix;
+
+
+    std::vector<float> coord_input = pdb2gmx_coord_input.back();        // input must be in {{x1,y1,z1, x2,y2,z2,...}} format to start after pdb2gmx method
+
+    std::cout << "Coordinates to use: ";
+    Print1DVec(coord_input);
+
+    std::vector<std::vector<float>> dist_matrix;                 // each row is distance from atom i to atoms  i....N
+
+    for (int i =0; i < coord_input.size(); i+=3)
+    {
+
+
+        for (int j = i+3; j < coord_input.size(); j+=3)
+        {
+            std::cout << "j: " << j << '\n';
+            float dx = coord_input[j] - coord_input[i];
+            float dy = coord_input[j+1] - coord_input[i+1];
+            float dz = coord_input[j+2] - coord_input[i + 2];
+
+            if (pbc == true)
+            {
+                dx = dx - box_length * round(dx / box_length);
+                dy = dy - box_length * round(dy / box_length);
+                dz = dz - box_length * round(dz / box_length);
+            }
+
+            float rij = std::sqrt(dx*dx + dy*dy+dz*dz);
+
+            dist_matrix.push_back({float((i / 3)+1), float((j / 3)+1), rij});
+
+        }
+
+    }
+
+   // push dist_matrix into atom_indx
+    for (int i = 0; i < dist_matrix.size();++i)
+    {
+        int dist_index1 = dist_matrix[i][0];
+        int dist_index2 = dist_matrix[i][1];
+
+        std::string atom_name1;
+        std::string atom_name2;
+
+        for (int j = 0; j < atom_index.size();++j)
+        {
+            if (dist_index1 == atom_index[j].first)
+            {
+                atom_name1 = atom_index[j].second;
+            }
+            if (dist_index2 == atom_index[j].first)
+            {
+                atom_name2 = atom_index[j].second;
+            }
+        }
+
+        if (!atom_name1.empty() && !atom_name2.empty())
+        {
+            bond_info_matrix.push_back({dist_index1,
+                                                dist_index2,
+                                                    atom_name1,
+                                                    atom_name2,
+                                                dist_matrix[i][2]});
+        }
+        else
+        {
+            throw std::runtime_error("Error: Could not find atom name for one of atom indices inside Pdb2Gmx_bonds Method");
+        }
+
+
+    }
+
+    std::cout << " Distance Matrix: " << '\n';
+    Print2DVec(dist_matrix);
+
+    std::cout << " bond_info_matrix: " << '\n';
+    Print2DVec(bond_info_matrix);
+
+    return bond_info_matrix;
 
 }
+
+
+
+
+
+
+
+
+
+
+

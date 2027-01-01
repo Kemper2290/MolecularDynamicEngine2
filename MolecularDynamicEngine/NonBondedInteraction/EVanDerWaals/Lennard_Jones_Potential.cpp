@@ -19,7 +19,9 @@ LJPotential::LJPotential()
 
 void LJPotential::ReadLJParameters(const std::string& filename)
 {
-    std::cout << "Reading the Lennard-Jones Parameters.txt file "<<std::endl;
+    std::cout << "================================================" << '\n';
+    std::cout << " Reading the Lennard-Jones Parameters.txt file "<<std::endl;
+    std::cout << "================================================" << '\n';
     std::cout << std::endl;
 
     std::ifstream file(filename);// opens the file filename. file is the variable name
@@ -47,6 +49,11 @@ void LJPotential::ReadLJParameters(const std::string& filename)
             std::cout << std::endl;
         }
     }
+
+    std::cout << "========================================================" << '\n';
+    std::cout << " End of Reading the Lennard-Jones Parameters.txt file "<<std::endl;
+    std::cout << "========================================================" << '\n';
+
 }
 
 

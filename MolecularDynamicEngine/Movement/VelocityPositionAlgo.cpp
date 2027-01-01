@@ -270,6 +270,11 @@ void Movement::ApplyReflectiveWalls (std::vector<float>& position, std::vector<f
 
 void Movement::CenterCoordinatesInBox(std::vector<float>& coords, float box_length)
 {
+
+    std::cout << "================================" << '\n';
+    std::cout << "Beginning of CenterCoordinatesInBox Method: " << std::endl;
+    std::cout << "=================================" << '\n';
+
     int N_atoms = coords.size()/3;
 
     float x_center = 0.0;
@@ -303,6 +308,14 @@ void Movement::CenterCoordinatesInBox(std::vector<float>& coords, float box_leng
         coords[(3*i)+1] += dy;
         coords[(3*i)+2] += dz;
     }
+
+    std::cout << " Adjusted Centered Coordinates: " << '\n';
+    Print1DVec(coords);
+
+    std::cout << "================================" << '\n';
+    std::cout << "End of CenterCoordinatesInBox Method: " << std::endl;
+    std::cout << "=================================" << '\n';
+
 }
 
 

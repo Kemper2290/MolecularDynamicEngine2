@@ -41,6 +41,7 @@ int main()
     myFunction();
     MyClass obj;
     obj.doSomething();
+    std::cout << '\n';
 
     MyPdbInfo mypdb;
     mypdb.ReadPDB("di_argon.pdb");
@@ -50,12 +51,14 @@ int main()
 
 
     //mypdb.MeasureBondDist(mypdb.pdbmatrix);
-    std::vector<std::vector<float>> pdb2gmx_coord = mypdb.Pdb2Gmx(mypdb.pdbmatrix);
-    Movement::CenterCoordinatesInBox(pdb2gmx_coord.back(),box_size);
+    std::vector<std::vector<float>> pdb2gmx_coord = mypdb.Pdb2Gmx(mypdb.pdbmatrix); // creates a 2d vector of atom coordinates (x1,y1,z1,x2,y2,z2,...)
+    Movement::CenterCoordinatesInBox(pdb2gmx_coord.back(),box_size); // places those coordinates in center of box we make
     //std::vector<std::vector<float>> atoms = CreateAtomCluster(4,4);
     //std::vector<std::vector<float>> pdb2gmx_coord = mypdb.Pdb2Gmx(atoms);
     //std::vector<std::string> pdb2gmx_atomlist(16,"AR");
-    std::vector<std::string> pdb2gmx_atomlist = mypdb.pdbatomname;
+    std::vector<std::pair<int,std::string>> pdb2gmx_atomlist = mypdb.pdbatomname;
+    std::cout << "pdb2gmx_atomlist: " << '\n';
+    Print2DVec(pdb2gmx_atomlist);
 
 
 
@@ -72,6 +75,14 @@ int main()
     //std::vector<float> velocity = {0,0,0,0,0,0};
     std::vector<std::vector<float>> trajectory = pdb2gmx_coord;
     std::vector<std::vector<float>> forces_trajectory;
+
+
+    std::vector<AtomInfo> bond_info_matrix = mypdb.Pdb2Gmx_Bonds(trajectory,pdb2gmx_atomlist,false,box_size);
+    std::vector<VDWInfo> vdw_matrix = ReadVDWFile("NonBondedInteraction/EVanDerWaals/VanDerWaals_radius/VDW_radius.txt");
+
+
+    return 0;
+
 
     ///////////////////////////////////////////////////
     /* ONLY USE FOR PBC
@@ -121,6 +132,9 @@ int main()
     forces_trajectory.push_back(total_force_vectors); // pushes std::vector<float> forces to a forces trajectory to plot
     std::vector<float> acceleration = Movement::CalcAcceleration(argon_mass, total_force_vectors);
 
+
+
+    return 0;
     //=======================================================================================
     //                      Entering Main Loop for Simulation
     //=================================================================================================
@@ -159,7 +173,7 @@ int main()
     }
 
     std::cout << "Final Position Result From Trajectory Matrix: " << std::endl;
-    Print2DVec(trajectory);
+    //Print2DVec(trajectory);
     trajectory_output(trajectory,"trajectory_output.txt");
 
     std::vector<float> trajectory_time;
