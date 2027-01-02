@@ -1865,6 +1865,7 @@
     <ClInclude Include="NonBondedInteraction\EVanDerWaals\Lennard_Jones_Potential.h" />
     <ClInclude Include="PDB_Input\myheader.h" />
     <ClInclude Include="PDB_Input\pdbreader.h" />
+    <ClInclude Include="Utility\AtomInfo.h" />
     <ClInclude Include="Utility\UtilityFunctions.h" />
   </ItemGroup>
   <ItemGroup>

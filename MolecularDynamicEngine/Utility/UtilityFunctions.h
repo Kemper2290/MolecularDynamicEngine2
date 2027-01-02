@@ -10,7 +10,7 @@
 #include <random>
 #include <cmath>
 #include "../PDB_Input/pdbreader.h"
-
+#include "AtomInfo.h"
 
 
 // =====================================================
@@ -60,17 +60,28 @@ void trajectory_output(std::vector<std::vector<float>> trajectory_input,std::str
 //                  File reading section
 // =======================================================================
 
-struct VDWInfo
-{
-    float atomic_number;
-    std::string atomic_symbol;
-    std::string atom_name;
-    float vdw_radius;
-};
+
 
 void Print2DVec(std::vector<VDWInfo> vec);
 
 std::vector<VDWInfo> ReadVDWFile(std::string filename);
+
+void Print2DVec(std::vector<BondInfo> vec);
+
+
+std::string ToLower(std::string input);
+
+std::string RemoveWhitespace(std::string);
+
+
+
+
+
+
+
+
+
+
 
 
 #endif

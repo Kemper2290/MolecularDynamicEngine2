@@ -40,6 +40,7 @@ void MyPdbInfo::ReadPDB(const std::string& filename) {
             pdbatomindex.push_back(atom_index); // adds a new value to pdbatomindex while looping
 
             std::string atom_name = line.substr(12, 4); // Atom name, e.g., " CA "
+            atom_name = RemoveWhitespace(atom_name);
             pdbatomname.push_back({index_i,atom_name}); // adds a new value to pdbatomname while looping
 
             std::string res_name = line.substr(17, 3);  // Residue name, e.g., "ALA"
@@ -255,8 +256,9 @@ std::vector<std::vector<float>> MyPdbInfo::GmxMeasureDist(std::vector<std::vecto
     return pdb2gmx_distmatrix;
 }
 
-std::vector<AtomInfo> MyPdbInfo::Pdb2Gmx_Bonds(std::vector<std::vector<float>> pdb2gmx_coord_input,
+std::vector<BondInfo> MyPdbInfo::Pdb2Gmx_Bonds(std::vector<std::vector<float>> pdb2gmx_coord_input,
                                                             std::vector<std::pair<int,std::string>> atom_index,
+                                                            std::vector<VDWInfo> vdw_info,
                                                             bool pbc,float box_length)
 {
     std::cout << "====================================" << '\n';
@@ -273,8 +275,12 @@ std::vector<AtomInfo> MyPdbInfo::Pdb2Gmx_Bonds(std::vector<std::vector<float>> p
     }
 
 
-    std::vector<AtomInfo> bond_info_matrix;
+    std::vector<AtomInfo> atom_info_matrix;
+    std::vector<BondInfo> bond_info_matrix;
 
+    float gen_tolerance = 0.35; // general tolerance for bond-distance cutoff calculation inangstrom
+    float H_tolerance = 0.15; // hydrogen-containing pair cutoff in Angstrom
+    float SS_tolerance = 0.55; //disulfide pairs in Angstrom
 
     std::vector<float> coord_input = pdb2gmx_coord_input.back();        // input must be in {{x1,y1,z1, x2,y2,z2,...}} format to start after pdb2gmx method
 
@@ -285,11 +291,8 @@ std::vector<AtomInfo> MyPdbInfo::Pdb2Gmx_Bonds(std::vector<std::vector<float>> p
 
     for (int i =0; i < coord_input.size(); i+=3)
     {
-
-
         for (int j = i+3; j < coord_input.size(); j+=3)
         {
-            std::cout << "j: " << j << '\n';
             float dx = coord_input[j] - coord_input[i];
             float dy = coord_input[j+1] - coord_input[i+1];
             float dz = coord_input[j+2] - coord_input[i + 2];
@@ -332,7 +335,7 @@ std::vector<AtomInfo> MyPdbInfo::Pdb2Gmx_Bonds(std::vector<std::vector<float>> p
 
         if (!atom_name1.empty() && !atom_name2.empty())
         {
-            bond_info_matrix.push_back({dist_index1,
+            atom_info_matrix.push_back({dist_index1,
                                                 dist_index2,
                                                     atom_name1,
                                                     atom_name2,
@@ -343,17 +346,89 @@ std::vector<AtomInfo> MyPdbInfo::Pdb2Gmx_Bonds(std::vector<std::vector<float>> p
             throw std::runtime_error("Error: Could not find atom name for one of atom indices inside Pdb2Gmx_bonds Method");
         }
 
+    }
+
+
+
+    std::cout << "atom_info_matrix size: "
+          << atom_info_matrix.size() << '\n';
+
+    std::cout << "vdw_info size: "
+              << vdw_info.size() << '\n';
+
+    std::cout << ToLower("Ar") << '\n';
+
+    for (int i =0;i < atom_info_matrix.size();++i)
+    {
+        std::string atom1 = atom_info_matrix[i].atom1_name;
+        std::string atom2 = atom_info_matrix[i].atom2_name;
+
+        float radius1 ;
+        float radius2 ;
+        int bond;
+        float pair_distance = atom_info_matrix[i].pair_distance;
+
+        for (int j =0; j < vdw_info.size();++j)
+        {
+
+            std::cout << "atom1: [" << atom1 << "]" << '\n';
+            std::cout << "VDW symbol: [" << vdw_info[j].atomic_symbol << "]" << '\n';
+            if (ToLower(atom1) == ToLower(vdw_info[j].atomic_symbol))
+            {
+                std::cout << "ToLower(atom1): " << ToLower(atom1) << '\n';
+                radius1 = vdw_info[j].vdw_radius;
+                std::cout << "radius1: " << radius1 << '\n';
+            }
+            std::cout << "atom22: [" << atom2 << "]" << '\n';
+            std::cout << "VDW symbol: [" << vdw_info[j].atomic_symbol << "]" << '\n';
+            if (ToLower(atom2) == ToLower(vdw_info[j].atomic_symbol))
+            {
+                std::cout << "ToLower(atom2): " << ToLower(atom2) << '\n';
+                radius2 = vdw_info[j].vdw_radius;
+                std::cout << "radius2: " << radius2 << '\n';
+            }
+
+        }
+
+        float bond_distance_cutoff = (((radius1 + radius2)/2) + gen_tolerance)/10;
+        std::cout << "bond_distance_cutoff: " << bond_distance_cutoff << '\n';
+
+
+        if (pair_distance <= bond_distance_cutoff)
+        {
+            bond = 1;
+        }
+        else if (pair_distance > bond_distance_cutoff)
+        {
+            bond =0;
+        }
+
+        bond_info_matrix.push_back({
+            {
+                atom_info_matrix[i].atom_index1,
+                atom_info_matrix[i].atom_index2,
+                atom_info_matrix[i].atom1_name,
+                atom_info_matrix[i].atom2_name,
+                atom_info_matrix[i].pair_distance
+            },
+            radius1,
+            radius2,
+            bond
+        });
 
     }
 
+
     std::cout << " Distance Matrix: " << '\n';
     Print2DVec(dist_matrix);
+
+    std::cout << " atom_info_matrix: " << '\n';
+    Print2DVec(atom_info_matrix);
 
     std::cout << " bond_info_matrix: " << '\n';
     Print2DVec(bond_info_matrix);
 
     return bond_info_matrix;
-
 }
 
 

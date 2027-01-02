@@ -9,6 +9,10 @@
 #include "../matplotlibcpp.h"
 #include "UtilityFunctions.h"
 #include "../PDB_Input/pdbreader.h"
+#include <algorithm>
+#include <cctype>
+#include <string>
+
 
 template <typename T>
 void Print1DVec(T vec)
@@ -73,8 +77,8 @@ void Print2DVec(std::vector<AtomInfo> vec)
     {
         std::cout << row.atom_index1 << " "
                   << row.atom_index2 << " "
-                  << row.atom1 << " "
-                  << row.atom2 << " "
+                  << row.atom1_name << " "
+                  << row.atom2_name << " "
                   << row.pair_distance << '\n';
     }
 
@@ -90,6 +94,23 @@ void Print2DVec(std::vector<VDWInfo> vec)
                   << row.vdw_radius << '\n';
     }
 }
+
+
+void Print2DVec(std::vector<BondInfo> vec)
+{
+    for (auto& row:vec)
+    {
+        std::cout << row.atom_info.atom_index1 << " "
+        << row.atom_info.atom_index2 << " "
+        << row.atom_info.atom1_name << " "
+        << row.atom_info.atom2_name << " "
+        << row.atom_info.pair_distance << " "
+        << row.atom1_vdw_radius << " "
+        << row.atom2_vdw_radius << " "
+        << row.bond_status << '\n';
+    }
+}
+
 
 /////////////////////////////////////////////////
 float CalcDist3d(float x1, float y1, float z1, float x2, float y2, float z2)
@@ -439,20 +460,21 @@ std::vector<VDWInfo> ReadVDWFile(std::string filename)
     std::string line;
 
     std::cout << " Attempting to open filename: " << filename << '\n';
-    std::cout << "hi";
+
     if (!file.is_open())
     {
         throw std::runtime_error("Could not open VDW_radius.txt in ReadVDWFile method");
     }
 
-    std::cout << "bye";
-    std::getline(file,line); // reads the first line in file and stores it in variable line. discards header when we get to while loop
+    // reads the first line in file and stores it in variable line. discards header when we get to while loop
+    std::getline(file,line); // skips the url comment
+    std::getline(file,line); // skipps column header
 
     std::cout << "crap" << '\n';
 
     while (std::getline(file,line))
     {
-        std::cout << "line output: " << line << '\n';
+        //std::cout << "line output: " << line << '\n';
         std::stringstream ss(line); // turns the line string into individual characters that i can "iterate' through
 
         std::string atomic_number;
@@ -470,15 +492,54 @@ std::vector<VDWInfo> ReadVDWFile(std::string filename)
         atom.atomic_number = std::stoi(atomic_number);
         atom.atomic_symbol = symbol;
         atom.atom_name = name;
-        atom.vdw_radius =std::stof(radius);
+
+        if (radius.empty())
+        {
+            atom.vdw_radius = -1.0f;
+        }
+        else{atom.vdw_radius = std::stof(radius);}
 
         vdw_matrix.push_back(atom);
     }
 
     std::cout << "vdw_matrix: " << '\n';
     Print2DVec(vdw_matrix);
+
+
+    std::cout << "============================" << '\n';
+    std::cout << " End of ReadVDWFile: " << '\n';
+    std::cout << "============================" << '\n';
     return vdw_matrix;
 }
+
+
+
+std::string ToLower(std::string input)
+{
+    std::transform(input.begin(),input.end(),input.begin(),
+        [](unsigned char c)
+        {
+            return std::tolower(c);
+        });
+    return input;
+}
+
+
+std::string RemoveWhitespace(std::string input)
+{
+    input.erase(
+        std::remove_if(input.begin(),input.end(),
+            [](unsigned char c)
+            {
+                return std::isspace(c);
+            }),
+            input.end()
+            );
+    return input;
+}
+
+
+
 
 
 

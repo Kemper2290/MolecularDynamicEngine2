@@ -65,7 +65,7 @@ int main()
     // Lennard-Jones section
     LJPotential lj_object;
     lj_object.ReadLJParameters("NonbondedInteraction/EVanDerWaals/LJParameters.txt");
-
+    std::vector<VDWInfo> vdw_matrix = ReadVDWFile("NonBondedInteraction/EVanDerWaals/VanDerWaals_radius/VDW_radius.txt"); //
 
     // Coulomb section
     CoulombPotential coulomb_object;
@@ -77,8 +77,8 @@ int main()
     std::vector<std::vector<float>> forces_trajectory;
 
 
-    std::vector<AtomInfo> bond_info_matrix = mypdb.Pdb2Gmx_Bonds(trajectory,pdb2gmx_atomlist,false,box_size);
-    std::vector<VDWInfo> vdw_matrix = ReadVDWFile("NonBondedInteraction/EVanDerWaals/VanDerWaals_radius/VDW_radius.txt");
+    std::vector<BondInfo> atom_info_matrix = mypdb.Pdb2Gmx_Bonds(trajectory,pdb2gmx_atomlist,vdw_matrix,false,box_size);
+
 
 
     return 0;

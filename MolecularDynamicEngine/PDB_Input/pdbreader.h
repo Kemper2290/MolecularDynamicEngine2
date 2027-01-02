@@ -5,17 +5,11 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include "../Utility/AtomInfo.h"
 
 
 
-struct AtomInfo
-{
-    int atom_index1;
-    int atom_index2;
-    std::string atom1;
-    std::string atom2;
-    float pair_distance;
-};
+
 
 
 
@@ -37,8 +31,9 @@ public:
     std::vector<std::vector<float>> Pdb2Gmx(std::vector<std::vector<float>> pdbinput);
     std::vector<std::vector<float>> GmxMeasureDist(std::vector<std::vector<float>> pdb2gmxmatrix_input);
 
-    std::vector<AtomInfo> Pdb2Gmx_Bonds(std::vector<std::vector<float>> pdb2gmx_coord_input,
+    std::vector<BondInfo> Pdb2Gmx_Bonds(std::vector<std::vector<float>> pdb2gmx_coord_input,
                                                     std::vector<std::pair<int,std::string>> atom_index,
+                                                    std::vector<VDWInfo> vdw_info,
                                                     bool pbc,
                                                     float box_length);
 

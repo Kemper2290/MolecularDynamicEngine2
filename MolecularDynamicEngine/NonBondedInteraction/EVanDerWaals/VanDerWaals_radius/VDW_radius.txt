@@ -1,5 +1,4 @@
-﻿
-# https://pubchem.ncbi.nlm.nih.gov/ptable/atomic-radius/?utm_source=chatgpt.com
+﻿# https://pubchem.ncbi.nlm.nih.gov/ptable/atomic-radius/?utm_source=chatgpt.com
 AtomicNumber,Symbol,Element,Radius_A
 1,H,Hydrogen,1.20
 2,He,Helium,1.40
